@@ -44,7 +44,8 @@ flowchart LR
   N1 -.->|"다시 예약하기"| S3_0
   N1 -.->|"현황 보기"| S2_0
   S4_0 ==>|"정리하고 퇴실"| N2
-  N2 ==>|"확인"| S2_0
+  N2 ==>|"확인하고 처음으로"| S1_0
+  S2_0 -.->|"수덕자리 누르기"| S1_0
   S4_0 -.->|"불편 신고"| S4_1
   S4_1 -.->|"신고하기"| S4_0
   classDef has fill:#e8f1ff,stroke:#4a7fd6
@@ -73,7 +74,7 @@ flowchart LR
   N1 -.->|"다시 예약하기"| S3_0
   N1 -.->|"현황 보기"| S2_0
   S4_0 -->|"정리하고 퇴실"| N2["퇴실 완료 팝업 4.2"]
-  N2 -->|"확인"| S2_0
+  N2 -->|"확인하고 처음으로"| S1_0
   S4_0 -.->|"불편 신고"| S4_1["청결 신고 4.1"]
   S4_1 -.->|"신고하기"| S4_0
   classDef has fill:#e8f1ff,stroke:#4a7fd6
@@ -102,7 +103,7 @@ flowchart LR
   N1 -.->|"다시 예약하기"| S3_0
   N1 -.->|"현황 보기"| S2_0
   S4_0 -->|"정리하고 퇴실"| N2["퇴실 완료 팝업 4.2"]
-  N2 -->|"확인"| S2_0
+  N2 -->|"확인하고 처음으로"| S1_0
   classDef has fill:#e8f1ff,stroke:#4a7fd6
   classDef none fill:#fff4e0,stroke:#d68a1a,stroke-dasharray:4
   classDef new fill:#ffecec,stroke:#c44,stroke-dasharray:4
