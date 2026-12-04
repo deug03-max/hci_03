@@ -201,7 +201,11 @@ button.chip[aria-pressed="true"] b{color:#fff}
     <div class="icon" style="background:var(--rsv-bg);border:2px solid var(--accent-t)"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="var(--accent-t)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 11h14M7 11v8M17 11v8M6 7h12"/><path d="M4 4l16 16"/></svg></div>
     <p style="margin:0;font-size:24px;font-weight:800;line-height:1.3">남은 자리가 없습니다</p>
     <p class="body" id="noneText" style="margin:0;color:var(--sub)"></p>
-    <button type="button" class="btn" id="noneOk">전체 좌석 보기</button>
+    <div id="noneSugWrap" style="width:100%;display:flex;flex-direction:column;gap:8px;text-align:left">
+      <p class="h2" style="margin:0">대신 앉을 수 있는 자리</p>
+      <div id="noneSug" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+    <button type="button" class="btn sub" id="noneOk">전체 좌석에서 직접 고르기</button>
   </div></div>
 </section>
 <script>
@@ -267,7 +271,14 @@ button.chip[aria-pressed="true"] b{color:#fff}
   window.openType=(k,pplName,forceNone)=>{
     if(!k){show(null);return}
     if(forceNone||cnt[k]===0){show(null);const o=order.find(x=>x[1]===k);
-      document.getElementById("noneText").textContent=(pplName?pplName+"에 맞는 ":"")+o[0]+"이 모두 찼어요. 전체 좌석에서 다른 자리를 직접 골라 예약하세요.";
+      const need={"1명":1,"2명":2,"3명":3,"4명":4}[pplName]||one[k].seats;
+      const sug=[];[["D",3],["C",4],["B",2],["A",1],["F",4]].sort((a,b)=>a[1]-b[1]).forEach(([p,n])=>{if(p===k||n<need||sug.length>=2)return;const t=Object.values(all).find(x=>x.p===p&&x.s==="free");if(t)sug.push(t)});
+      const box=document.getElementById("noneSug");box.innerHTML="";
+      sug.forEach(t=>{const b=document.createElement("button");b.type="button";b.className="row";b.style.minHeight="56px";
+        b.innerHTML=`<span style="flex:1"><b style="font-size:16px">${t.label} ${t.kind}</b><br><span class="small">${one[t.p].where}</span></span><span class="tag">예약하기</span>`;
+        b.onclick=()=>{document.getElementById("noneModal").hidden=true;show(t.p);pick(t.label);rb.onclick()};box.appendChild(b)});
+      document.getElementById("noneSugWrap").hidden=!sug.length;
+      document.getElementById("noneText").textContent=(pplName?pplName+"에 맞는 ":"")+o[0]+"이 모두 찼어요. "+(sug.length?"대신 아래 빈자리에 앉을 수 있어요.":"전체 좌석에서 다른 자리를 직접 골라 주세요.");
       document.getElementById("noneModal").hidden=false;return}
     show(k);const first=Object.values(all).find(t=>t.p===k&&t.s==="free");if(first)pick(first.label);
   };
