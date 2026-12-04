@@ -47,6 +47,9 @@ button.chip[aria-pressed="true"] b{color:#fff}
 .t.busy{background:var(--busy);border:1.5px solid var(--busy);color:#fff}
 .t.rsv{background:var(--rsv-bg);border:1.5px dashed var(--accent-t);color:var(--accent-t)}
 .t.sel{outline:3px solid var(--main);outline-offset:2px}
+.t.spot{animation:spot .9s ease-in-out 4;position:relative;z-index:1}
+@keyframes spot{50%{transform:scale(1.35);box-shadow:0 0 0 6px rgba(255,107,87,.45)}}
+@media (prefers-reduced-motion:reduce){.t.spot{animation:none;box-shadow:0 0 0 5px rgba(255,107,87,.45)}}
 .bottom{position:sticky;bottom:0;padding:12px 20px 20px;background:var(--bg);border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
 .back{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;margin-left:-10px;border-radius:10px;color:var(--text);text-decoration:none;font-size:15px;font-weight:600}
 .back:active{background:var(--bg2)}
@@ -155,6 +158,10 @@ button.chip[aria-pressed="true"] b{color:#fff}
       <span><i class="sw" style="background:var(--busy)"></i>사용 중</span>
       <span><i class="sw" style="background:var(--rsv-bg);border:1.5px dashed var(--accent-t)"></i>예약됨</span>
     </div>
+    <div class="card" id="spotNote" hidden role="status" style="padding:12px 14px;display:flex;flex-direction:column;gap:2px;border:2px solid var(--main)">
+      <p style="margin:0;font-size:17px;font-weight:800;color:var(--main)" id="spotTitle"></p>
+      <p class="small" id="spotWhere" style="margin:0"></p>
+    </div>
     <div class="card" id="mapAll" style="padding:10px;display:flex;flex-direction:column;gap:6px;background:var(--bg2)">
       <span class="small" style="text-align:center">앞쪽</span>
       <div style="display:flex;gap:8px">
@@ -235,11 +242,13 @@ button.chip[aria-pressed="true"] b{color:#fff}
       b.innerHTML=k?`${n} <b>${cnt[k]}</b>/${t}`:n;b.onclick=()=>show(k);chips.appendChild(b);
     });
   }
-  function show(k){
-    document.getElementById("allBottom").hidden=!!k;
+  const spotNote=document.getElementById("spotNote");
+  function clearSpot(){spotNote.hidden=true;document.querySelectorAll(".t.spot").forEach(e=>e.classList.remove("spot"))}
+  function show(k,quiet){
+    clearSpot();document.getElementById("allBottom").hidden=!!k;
     filter=k;drawChips();
     document.getElementById("mapAll").hidden=!!k;const box=document.getElementById("mapOne");box.hidden=!k;
-    if(!k){toast("전체 배치를 보여 줘요");return}
+    if(!k){if(!quiet)toast("전체 배치를 보여 줘요");return}
     const o=order.find(x=>x[1]===k);
     document.getElementById("oneTitle").textContent=o[0];
     document.getElementById("oneCount").textContent="빈자리 "+cnt[k]+" / "+o[2];
@@ -253,7 +262,7 @@ button.chip[aria-pressed="true"] b{color:#fff}
     toast(o[0]+"만 보여 줘요");
   }
   function pick(label){
-    if(sel)all[sel].els.forEach(e=>e.classList.remove("sel"));sel=label;const t=all[label];t.els.forEach(e=>e.classList.add("sel"));
+    if(label!==sel)clearSpot();if(sel)all[sel].els.forEach(e=>e.classList.remove("sel"));sel=label;const t=all[label];t.els.forEach(e=>e.classList.add("sel"));
     updateReserve();
   }
   const rb=document.getElementById("oneReserve");
@@ -275,8 +284,11 @@ button.chip[aria-pressed="true"] b{color:#fff}
       const sug=[];[["D",3],["C",4],["B",2],["A",1],["F",4]].sort((a,b)=>a[1]-b[1]).forEach(([p,n])=>{if(p===k||n<need||sug.length>=2)return;const t=Object.values(all).find(x=>x.p===p&&x.s==="free");if(t)sug.push(t)});
       const box=document.getElementById("noneSug");box.innerHTML="";
       sug.forEach(t=>{const b=document.createElement("button");b.type="button";b.className="row";b.style.minHeight="56px";
-        b.innerHTML=`<span style="flex:1"><b style="font-size:16px">${t.label} ${t.kind}</b><br><span class="small">${one[t.p].where}</span></span><span class="tag">예약하기</span>`;
-        b.onclick=()=>{document.getElementById("noneModal").hidden=true;show(t.p);pick(t.label);rb.onclick()};box.appendChild(b)});
+        b.innerHTML=`<span style="flex:1"><b style="font-size:16px">${t.label} ${t.kind}</b><br><span class="small">${one[t.p].where}</span></span><span class="tag">위치 보기</span>`;
+        b.onclick=()=>{document.getElementById("noneModal").hidden=true;show(null,true);pick(t.label);
+          document.getElementById("spotTitle").textContent=t.label+" "+t.kind+"은 여기예요";
+          document.getElementById("spotWhere").textContent="위치: "+one[t.p].where+". 아래 버튼으로 예약하거나, 배치도에서 다른 빈자리를 눌러 바꿀 수 있어요";spotNote.hidden=false;
+          const el=t.els.find(e=>e.isConnected&&e.closest("#mapAll"));if(el)el.classList.add("spot");spotNote.scrollIntoView({block:"start",behavior:"smooth"})};box.appendChild(b)});
       document.getElementById("noneSugWrap").hidden=!sug.length;
       document.getElementById("noneText").textContent=(pplName?pplName+"에 맞는 ":"")+o[0]+"이 모두 찼어요. "+(sug.length?"대신 아래 빈자리에 앉을 수 있어요.":"전체 좌석에서 다른 자리를 직접 골라 주세요.");
       document.getElementById("noneModal").hidden=false;return}
