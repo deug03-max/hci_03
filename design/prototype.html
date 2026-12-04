@@ -5,7 +5,7 @@
 *{box-sizing:border-box}body{margin:0;background:#eceef1;font-family:system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--text)}
 .device{width:390px;max-width:100%;min-height:780px;margin:24px auto;background:var(--bg);border-radius:28px;box-shadow:0 8px 30px rgba(0,0,0,.12);overflow:hidden;position:relative}
 .screen{display:none;min-height:780px}.screen.on{display:block}
-#toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:.2s;pointer-events:none}#toast.on{opacity:1}
+#toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:30;max-width:calc(100% - 32px);width:max-content;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.18);background:#222;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:.2s;pointer-events:none}#toast.on{opacity:1}
 #idx{position:fixed;right:16px;top:16px;font-size:13px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer}
 #list{position:fixed;right:16px;top:56px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;display:none;max-height:70vh;overflow:auto;min-width:200px}#list.on{display:block}#list a{display:block;padding:6px 8px;color:var(--text);text-decoration:none;font-size:14px;border-radius:8px}#list a:hover{background:#f2f2f5}
 /* 공통 부품 스타일은 여기 아래에 */
@@ -275,7 +275,7 @@ button.chip[aria-pressed="true"] b{color:#fff}
     cfT.querySelectorAll(".opt").forEach(x=>x.setAttribute("aria-pressed",x.textContent==="60분"));cf.hidden=false;document.getElementById("cfOk").focus()};
   document.getElementById("cfBack").onclick=()=>{cf.hidden=true;rb.focus()};
   document.getElementById("cfOk").onclick=()=>{const t=all[sel];const n=one[t.p].seats;const m=parseInt(cfT.querySelector('[aria-pressed="true"]').textContent,10);
-    cf.hidden=true;if(window.setBooking)window.setBooking([t.label],t.label+" "+t.kind,n===1?"1명":n===2?"2명":"3~4명",m);toast(t.label+" "+t.kind+"를 "+m+"분 예약했어요");location.hash="#3.1"};
+    cf.hidden=true;if(window.setBooking)window.setBooking([t.label],t.label+" "+t.kind,n===1?"1명":n===2?"2명":"3~4명",m);toast(t.label+" "+t.kind+"을 "+m+"분 예약했어요");location.hash="#3.1"};
   addEventListener("hashchange",()=>{if(location.hash!=="#2.0")cf.hidden=true});
   window.openType=(k,pplName,forceNone)=>{
     if(!k){show(null);return}
@@ -490,7 +490,7 @@ drawBkMap(["C3","C5"]);
 const S=[...document.querySelectorAll(".screen")],L=document.getElementById("list"),T=document.getElementById("toast");
 L.innerHTML=S.map(s=>`<a href="#${s.id}">${s.id} ${s.dataset.name||""}</a>`).join("");
 document.getElementById("idx").onclick=()=>L.classList.toggle("on");
-function toast(m){T.textContent=m;T.classList.add("on");clearTimeout(T._t);T._t=setTimeout(()=>T.classList.remove("on"),1600)}
+function toast(m){T.textContent=m;T.classList.add("on");clearTimeout(T._t);T._t=setTimeout(()=>T.classList.remove("on"),4600)}
 function show(){const id=decodeURIComponent(location.hash.slice(1));const t=S.find(s=>s.id===id)||S[0];if(id&&!S.some(s=>s.id===id))toast("아직 만들지 않은 화면이에요");S.forEach(s=>s.classList.toggle("on",s===t));L.classList.remove("on");window.scrollTo(0,0)}
 addEventListener("hashchange",show);show();
 </script></body></html>
